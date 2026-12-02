@@ -548,13 +548,18 @@ end
 
 modelcols(t::InterceptTerm{true}, d::NamedTuple) = ones(size(first(d)))
 modelcols(t::InterceptTerm{false}, d) = Matrix{Float64}(undef, size(first(d),1), 0)
+modelcols(t::InterceptTerm{true}, d::ColumnTable) = ones(Tables.rowcount(d))
+modelcols(t::InterceptTerm{false}, d::ColumnTable) = Matrix{Float64}(undef, Tables.rowcount(d), 0)
 
 modelcols(t::FormulaTerm, d::NamedTuple) = (modelcols(t.lhs,d), modelcols(t.rhs, d))
 
 function modelcols(t::MatrixTerm, d::ColumnTable)
     mat = reduce(hcat, [modelcols(tt, d) for tt in t.terms])
-    reshape(mat, size(mat, 1), :)
+    as_model_matrix(mat)
 end
+
+# Keep the column count when a prediction table has zero rows.
+as_model_matrix(x) = reshape(x, size(x, 1), prod(Base.tail(size(x))))
 
 modelcols(t::MatrixTerm, d::NamedTuple) =
     reduce(vcat, [modelcols(tt, d) for tt in t.terms])
