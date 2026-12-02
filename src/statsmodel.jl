@@ -176,8 +176,7 @@ function StatsAPI.predict(mm::TableRegressionModel, data; kwargs...)
     f = mm.mf.f
     cols, nonmissings = missing_omit(columntable(data), f.rhs)
     new_x = modelcols(f.rhs, cols)
-    y_pred = predict(mm.model, reshape(new_x, size(new_x, 1), :);
-                     kwargs...)
+    y_pred = predict(mm.model, as_model_matrix(new_x); kwargs...)
     _return_predictions(Tables.materializer(data), y_pred, nonmissings, length(nonmissings))
 end
 

@@ -67,8 +67,12 @@ function missing_omit(d::T) where T<:ColumnTable
     d_nonmissing, nonmissings
 end
 
-missing_omit(data::T, formula::AbstractTerm) where T<:ColumnTable =
-    missing_omit(NamedTuple{tuple(termvars(formula)...)}(data))
+function missing_omit(data::ColumnTable, formula::AbstractTerm)
+    vars = termvars(formula)
+    # A constant-only formula needs the row count, and no column can exclude a row.
+    isempty(vars) && return data, trues(Tables.rowcount(data))
+    missing_omit(NamedTuple{Tuple(vars)}(data))
+end
 
 function ModelFrame(f::FormulaTerm, data::ColumnTable;
                     model::Type{M}=StatisticalModel, contrasts=Dict{Symbol,Any}()) where M
