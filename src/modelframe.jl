@@ -77,6 +77,8 @@ end
 
 function missing_omit(@nospecialize(data::ColumnTable), formula::AbstractTerm)
     vars = termvars(formula)
+    # A constant-only formula needs the row count, and no column can exclude a row.
+    isempty(vars) && return data, trues(Tables.rowcount(data))
     # equivalent to NamedTuple{Tuple(vars)}(data), without Base's generator over
     # the table type
     cols = Vector{Any}(undef, length(vars))

@@ -148,6 +148,9 @@ Base.show(io::IO, m::DummyModTwo) = print(io, m.msg)
 
     ## new data from DataFrame (via ModelMatrix)
     @test predict(m, d) == p
+    intercept_model = fit(DummyMod, @formula(y ~ 1), d)
+    @test predict(intercept_model, (unused = [missing, 1, missing],)) == ones(3)
+    @test isempty(predict(intercept_model, (unused = Int[],)))
     p3 = predict(m, d, interval=:prediction)
     @test p3 isa DataFrame
     @test p3.prediction == p

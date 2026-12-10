@@ -1,5 +1,14 @@
 @testset "ModelFrame (legacy API)" begin
 
+    @testset "Constant-only formula (#269)" begin
+        data = (unused = [missing, 1, missing],)
+        @test ModelMatrix(ModelFrame(@formula(0 ~ 1), data)).m == ones(3, 1)
+        @test size(ModelMatrix(ModelFrame(@formula(0 ~ 0), data))) == (3, 0)
+        for empty_data in ((unused = Int[],), NamedTuple())
+            @test size(ModelMatrix(ModelFrame(@formula(0 ~ 1), empty_data))) == (0, 1)
+        end
+    end
+
     @testset "#133" begin
         df = (x = rand(12),
               y = categorical(repeat(1:3, inner=4)),
