@@ -225,8 +225,13 @@ end
 width(::CategoricalTerm{C,T,N}) where {C,T,N} = N
 
 # constructor that computes the width based on the contrasts matrix
-CategoricalTerm(sym::Symbol, contrasts::ContrastsMatrix{C,T}) where {C,T} =
-    CategoricalTerm{C,T,length(contrasts.coefnames)}(sym, contrasts)
+function CategoricalTerm(sym::Symbol, contrasts::ContrastsMatrix{C,T}) where {C,T}
+    n = size(contrasts.matrix, 2)
+    nms = length(contrasts.coefnames)
+    nms == n || throw(DimensionMismatch(
+        "categorical term $sym has $nms coefficient names for $n contrast columns"))
+    CategoricalTerm{C,T,n}(sym, contrasts)
+end
 
 """
     MatrixTerm{Ts} <: AbstractTerm
