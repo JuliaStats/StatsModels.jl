@@ -174,6 +174,18 @@
                                1  1  0
                                1  1  1]
 
+    @testset "hypothesis labels and a following term (#316)" begin
+        data = (y=1:6, group=repeat(["A", "B", "C"], 2), site=repeat([:u, :v], 3))
+        frame(labels) = ModelFrame(@formula(y ~ 1 + group + site), data; contrasts=Dict(
+            :group => HypothesisCoding([-1 1 0; 0 -1 1]; levels=["A", "B", "C"], labels=labels)))
+
+        mf2 = frame(["B-A", "C-B"])
+        @test coefnames(mf2) == ["(Intercept)", "group: B-A", "group: C-B", "site: v"]
+        @test modelmatrix(mf2)[:, 4] == [0, 1, 0, 1, 0, 1]
+        @test_throws DimensionMismatch frame(["B-A", "C-B", "extra"])
+        @test_throws DimensionMismatch frame(["B-A"])
+    end
+
     # different results for non-orthogonal hypotheses/contrasts:
     hypotheses3 = [1 1 0
                    0 1 1]
